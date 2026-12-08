@@ -5,12 +5,13 @@ This project shows how to use text recognition feature in a react native app sim
 
 ## Setup
 
-Edit `packager-info.json` file under `.expo` folder
-and `config.js` file under root folder.
+Add your AWS credentials to `config.js` in the root folder. Do not commit them.
 
 ## Access
 
-Create an `IAM` User with read/write access to `AWS rekognition` and `S3Object Storage` then copy the assess id & secret key.
+Create an `IAM` user that is allowed only the `rekognition:DetectText` action, then copy its access key ID and secret access key.
+
+Keys bundled in an app can be extracted by anyone who has it, so use this setup for local testing only. Before distributing the app, call Rekognition from a backend or use temporary credentials from Amazon Cognito.
 
 ## Install Steps
 

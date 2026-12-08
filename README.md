@@ -15,9 +15,11 @@ Keys bundled in an app can be extracted by anyone who has it, so use this setup 
 
 ## Install Steps
 
-1. `yarn install` 
-2. `expo start`
+Requires Node 22.13 or newer.
+
+1. `yarn install`
+2. `yarn start`
 
 ## Note
 
-it is an expo bare project so if you want to build it you need `Android Studio` & `XCode` for build purpose.
+The `android` and `ios` folders are generated, not committed. `yarn android` and `yarn ios` create them and build the app, which needs `Android Studio` or `Xcode`.

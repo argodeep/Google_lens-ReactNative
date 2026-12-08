@@ -1,4 +1,4 @@
-export default credential = {
+export default {
   "accessKeyId": "XXXXXX",
   "secretAccessKey": "XXXXXXX",
   "apiVersion": "2016-06-27",

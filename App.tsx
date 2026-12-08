@@ -11,6 +11,7 @@ import credential from './config';
 
 export default class CameraExample extends React.Component {
   camera: any;
+  capturing = false;
   state = {
     hasCameraPermission: null,
     type: Camera.Constants.Type.back,
@@ -24,43 +25,46 @@ export default class CameraExample extends React.Component {
   }
 
   takePicture = async () => {
-    if (this.camera) {
-      this.camera.takePictureAsync().then(
-        res => {
-          this.onProcess(res.uri);
-          this.setState({
-            loading: true
-          })
-        }
-      )
+    // Ignore extra taps while a capture is already in progress
+    if (!this.camera || this.capturing) {
+      return;
+    }
+    this.capturing = true;
+    try {
+      const photo = await this.camera.takePictureAsync();
+      // Set this only after the capture, as it unmounts the camera
+      this.setState({ loading: true });
+      await this.onProcess(photo.uri);
+    } catch (err) {
+      console.warn(err);
+      Alert.alert('Text recognition failed', (err && err.message) || 'Please try again.');
+    } finally {
+      this.capturing = false;
+      this.setState({ loading: false });
     }
   };
 
   onProcess = async (photo) => {
     const compressed = await ImageManipulator.manipulateAsync(
       photo,
-      [{ resize: { width: 200 } }],
-      { base64: true }
+      [{ resize: { width: 1200 } }],
+      { base64: true, compress: 0.8 }
     );
-    let imageBytes = this.getBinary(compressed.base64);
-    let params = {
+    const params = {
       Image: {
-        Bytes: imageBytes
+        Bytes: this.getBinary(compressed.base64)
       }
     };
-    let rekognition = new AWS.Rekognition(credential);
-    const getResult = rekognition.detectText(params).promise();
-    getResult.then((data) => {
-      this.setState({
-        loading: false,
-        response: data.TextDetections.map(e => e.DetectedText)
-      });
-    }).catch((err) => {
-      this.setState({
-        loading: false,
-        response: []
-      });
-    });
+    const rekognition = new AWS.Rekognition(credential);
+    const data = await rekognition.detectText(params).promise();
+    // Rekognition returns each line and also each word in it, so keep lines only
+    const lines = data.TextDetections
+      .filter(e => e.Type === 'LINE')
+      .map(e => e.DetectedText);
+    this.setState({ response: lines });
+    if (lines.length === 0) {
+      Alert.alert('No text found', 'Try moving closer or improving the lighting.');
+    }
   }
 
   getBinary(base64Image) {
